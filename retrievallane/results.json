@@ -1,0 +1,18 @@
+{
+  "contexts": 72,
+  "dropped_fields": 10,
+  "filled_queries": 72,
+  "filter_before_limit_hits": 360,
+  "full_ranking_disagreements": 0,
+  "limit_before_filter_hits": {
+    "100": 323,
+    "25": 105,
+    "5": 19
+  },
+  "minimum_sufficient_global_depth": 215,
+  "missing_field_matches": 0,
+  "objects": 1152,
+  "seed": 719,
+  "visible_memberships": 5206,
+  "without_deny_marker_matches": 1
+}

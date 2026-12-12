@@ -1,0 +1,2 @@
+chromadb==1.5.9
+langgraph-checkpoint==4.3.2

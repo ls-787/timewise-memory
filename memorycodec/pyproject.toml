@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ls787-memorycodec"
+version = "0.1.0"
+description = "Round-trip LangGraph items through Chroma metadata with typed filters, bounded inline content and a verifiable snapshot manifest."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+authors = [{name = "ls-787"}]
+dependencies = []
+
+[project.urls]
+Source = "https://github.com/ls-787/timewise-memory/tree/main/memorycodec"
+Issues = "https://github.com/ls-787/timewise-memory/issues"
+
+[project.scripts]
+memorycodec = "memorycodec:main"
+
+[tool.setuptools]
+py-modules = ["memorycodec"]

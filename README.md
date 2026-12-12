@@ -14,6 +14,8 @@
 | [Retirecheck](retirecheck/) · [Evidence](retirecheck/BENCHMARK.md) | Audit proposed graph memory retirements and preserve the remainder of temporary overrides. | 检查关系失效候选的误选和漏选，在临时覆盖结束后续接旧关系。 |
 | [Memorypatch](memorypatch/) · [Evidence](memorypatch/BENCHMARK.md) | Merge concurrent memory snapshots while preserving evidence sets and requiring decisions on coupled edits. | 三方合并智能体记忆快照，保留证据集合并逐项审查相互依赖的修改。 |
 | [Forgetplan](forgetplan/) · [Evidence](forgetplan/BENCHMARK.md) | Trace a forgotten episode through facts, summaries and caches, then check the revisions used for reconstruction. | 规划遗忘一次会话后需要移除、隔离或重建的派生记忆，并校验版本回执。 |
+| [Retrievallane](retrievallane/) · [Evidence](retrievallane/BENCHMARK.md) | Compile scoped Qdrant filters and audit which memories disappear when a top-k limit runs too early. | 把租户、项目、会话、有效期和允许或拒绝规则编译成 Qdrant 查询，核对召回顺序与漏召回原因。 |
+| [Memorycodec](memorycodec/) · [Evidence](memorycodec/BENCHMARK.md) | Round-trip LangGraph items through Chroma metadata with typed filters, bounded inline content and a verifiable snapshot manifest. | 在 LangGraph 与 Chroma 之间迁移嵌套记忆，保留缺失值语义，按字节外置大记录并定位回读差异。 |
 
 ## Run one example · 快速上手
 

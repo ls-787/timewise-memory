@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ls787-retrievallane"
+version = "0.1.0"
+description = "Compile scoped Qdrant filters and audit which memories disappear when a top-k limit runs too early."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+authors = [{name = "ls-787"}]
+dependencies = []
+
+[project.urls]
+Source = "https://github.com/ls-787/timewise-memory/tree/main/retrievallane"
+Issues = "https://github.com/ls-787/timewise-memory/issues"
+
+[project.scripts]
+retrievallane = "retrievallane:main"
+
+[tool.setuptools]
+py-modules = ["retrievallane"]

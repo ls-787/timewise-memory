@@ -1,0 +1,12 @@
+{
+  "filter_comparisons": 10,
+  "id_collisions": 0,
+  "max_metadata_bytes": 528,
+  "raw_metadata_rejections": 384,
+  "records": 384,
+  "round_trips": 384,
+  "sidecar": 77,
+  "slash_join_collisions": 192,
+  "stale_after_full_projection": 0,
+  "stale_after_omission": 288
+}

@@ -1,0 +1,36 @@
+[
+  {
+    "namespace": [
+      "team/a",
+      "en"
+    ],
+    "key": "profile",
+    "value": {
+      "detail": {
+        "lang": "en",
+        "likes": [
+          "text",
+          "PDF"
+        ]
+      },
+      "state": "active"
+    },
+    "created_at": "2026-02-01T10:00:00+00:00",
+    "updated_at": "2026-02-02T09:00:01+00:00"
+  },
+  {
+    "namespace": [
+      "team",
+      "a/en"
+    ],
+    "key": "profile",
+    "value": {
+      "detail": {
+        "lang": null
+      },
+      "memo": "多个命名空间可以带有相同的键。"
+    },
+    "created_at": "2026-02-01T10:00:00+00:00",
+    "updated_at": "2026-02-02T09:00:01+00:00"
+  }
+]

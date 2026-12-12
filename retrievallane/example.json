@@ -1,0 +1,11 @@
+{
+  "request":{"tenant":"A","project":"lane","agent":"notes","user":"mira","session":"s9","teams":["ops"],"at":8},
+  "k":2,
+  "ranked":[
+    {"id":"stale","tenant":"A","project":"lane","agent":"*","session":"*","allow":["all"],"deny":[],"since":1,"until":8,"live":true},
+    {"id":"work","tenant":"A","project":"lane","agent":"notes","session":"*","allow":["team:ops"],"deny":[],"since":2,"until":null,"live":true},
+    {"id":"private","tenant":"A","project":"lane","agent":"*","session":"*","allow":["user:mira"],"deny":["team:ops"],"since":1,"until":11,"live":true},
+    {"id":"current","tenant":"A","project":"lane","agent":"*","session":"s9","allow":["user:mira"],"deny":[],"since":8,"until":10,"live":true}
+  ],
+  "returned":["work","current"]
+}
