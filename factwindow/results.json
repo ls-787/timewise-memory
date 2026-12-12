@@ -1,14 +1,19 @@
 {
+  "duplicate_imports": 317,
   "effective_first_mismatch": 2068,
   "events": 317,
+  "invalid_coverage": 0,
   "original_edges": 216,
+  "point_mismatch": 0,
   "point_or_range_mismatch": 0,
   "point_queries": 4860,
   "seed": 66,
+  "segment_mismatch": 0,
   "statuses": {
     "absent": 1959,
     "conflict": 1338,
     "consistent": 1563
   },
-  "timelines": 180
+  "timelines": 180,
+  "unexpected_inserts": 0
 }

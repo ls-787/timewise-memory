@@ -2,7 +2,7 @@
 
 Compile scoped Qdrant filters and audit which memories disappear when a top-k limit runs too early.
 
-把租户、项目、会话、有效期和允许或拒绝规则编译成 Qdrant 查询，核对召回顺序与漏召回原因。
+[中文入口](../README.zh-CN.md) · [Comparison and trade-offs](BENCHMARK.md) · [Compatibility](../CHANGELOG.md)
 
 ## Try it
 
@@ -12,11 +12,30 @@ Run the example from this directory with Python 3.9 or later. It uses only the s
 python retrievallane.py example.json
 ```
 
-To install just this tool from the repository, run the following in a virtual environment.
+Selected output from the bundled example, using dotted paths and zero-based array indices.
+
+```json
+{
+  "exact": true,
+  "top": [
+    "work",
+    "current"
+  ],
+  "post_filter": [
+    "work"
+  ],
+  "missed_after_limit": [
+    "current"
+  ],
+  "required_depth": 4
+}
+```
+
+Install only this tool in a virtual environment. The installed command includes the sample files. [Pinned installation](../INSTALL.md) is available for reproducible runs.
 
 ```sh
 python -m pip install 'git+https://github.com/ls-787/timewise-memory.git#subdirectory=retrievallane'
-retrievallane --help
+retrievallane --demo
 ```
 
 ## Diagnose the sample
@@ -54,7 +73,7 @@ At tick 8 the first result has expired. The third grants access to Mira but expl
 
 The audit counts every applicable reason, including overlaps. It reports the minimum global rank needed to obtain k visible records, or null if supply is insufficient. `hits` counts distinct overlapping IDs. `exact` also checks order. Both are null without observed results. The context hash normalizes team order and duplicates. It does not include query content, ranking or index revision.
 
-Exit 1 indicates unexpected, hidden, duplicate or over-limit returned IDs. Add `--strict` to also fail on an order/coverage mismatch or losses at the simulated cutoff. The sample exits 1 in strict mode. Input errors exit 2. Work is linear in records times team and audience sizes, plus sorting for canonicalization. Diagnostics use memory proportional to the ranked list.
+Exit 1 indicates unexpected, hidden, duplicate or over-limit returned IDs. Add `--strict` to also fail on an order/coverage mismatch or losses at the simulated cutoff. The sample exits 1 in strict mode. The CLI separates `observed` from `simulated` and lists `exit_reasons`. Here the service matched the expected answer, while `simulated_cutoff_loss` flags a hypothetical ordering change. Existing top-level counters remain available. Input errors exit 2. Work is linear in records times team and audience sizes, plus sorting for canonicalization. Diagnostics use memory proportional to the ranked list.
 
 This is an offline consistency check and query builder. Keep authorization and write validation in the application. A matching marker cannot authenticate metadata. Partial candidate lists and approximate retrieval change the meaning of the comparison. [See results and limitations](BENCHMARK.md).
 

@@ -179,3 +179,26 @@ class Transport(TestCase):
             self.assertEqual(main(["reconcile", str(x), "--rows", str(rows)]), 1)
             with self.assertRaises(SystemExit):
                 main(["unpack", str(x), "--root", "bad"])
+
+
+class MissingMetadata(TestCase):
+    def test_null_means_lost_while_malformed_is_error(self):
+        batch = pack(read(str(HERE / "example.json")), {})
+        observed = deepcopy(batch["rows"])
+        observed[0]["metadata"] = None
+        self.assertEqual(reconcile(batch, observed)["changed"], [observed[0]["id"]])
+        with (
+            TemporaryDirectory() as d,
+            redirect_stderr(io.StringIO()),
+            redirect_stdout(io.StringIO()),
+        ):
+            p = Path(d) / "snapshot"
+            p.write_text(encoded(batch))
+            r = Path(d) / "rows"
+            r.write_text(encoded(observed))
+            self.assertEqual(main(["reconcile", str(p), "--rows", str(r)]), 1)
+            observed[0]["metadata"] = []
+            r.write_text(encoded(observed))
+            with self.assertRaises(SystemExit) as caught:
+                main(["reconcile", str(p), "--rows", str(r)])
+            self.assertEqual(caught.exception.code, 2)

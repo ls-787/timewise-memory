@@ -2,7 +2,7 @@
 
 Match memory identities across two catalogs and show the best alternative if any proposed link is forbidden.
 
-对两套记忆目录做一一归并，用禁用每条配对后的全局替代方案量化歧义，保留人工确认和排除项。
+[中文入口](../README.zh-CN.md) · [Comparison and trade-offs](BENCHMARK.md) · [Compatibility](../CHANGELOG.md)
 
 ## Try it
 
@@ -12,11 +12,39 @@ Run the example from this directory with Python 3.9 or later. It uses only the s
 python entitybridge.py example.json
 ```
 
-To install just this tool from the repository, run the following in a virtual environment.
+Selected output from the bundled example, using dotted paths and zero-based array indices.
+
+```json
+{
+  "gain": 61,
+  "accepted": [
+    [
+      "essay",
+      "paper"
+    ],
+    [
+      "phone",
+      "device"
+    ]
+  ],
+  "review": [
+    [
+      "job-1",
+      "task-a"
+    ],
+    [
+      "job-2",
+      "task-b"
+    ]
+  ]
+}
+```
+
+Install only this tool in a virtual environment. The installed command includes the sample files. [Pinned installation](../INSTALL.md) is available for reproducible runs.
 
 ```sh
 python -m pip install 'git+https://github.com/ls-787/timewise-memory.git#subdirectory=entitybridge'
-entitybridge --help
+entitybridge --demo
 ```
 
 ## Inspect the proposed merge

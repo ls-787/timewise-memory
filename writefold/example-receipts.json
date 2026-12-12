@@ -1,0 +1,18 @@
+[
+  {
+    "token": "246a909b1298d44dcaf4684673e99d3fa2eadb2c0924eefbd164cdf8ae837e5f",
+    "job": "a6de03b46d7e88a2881dcbba4106c8d2c11c3ef03b840659b1ee57059a7c68a3",
+    "vector": [
+      1.0,
+      2.0
+    ]
+  },
+  {
+    "token": "246a909b1298d44dcaf4684673e99d3fa2eadb2c0924eefbd164cdf8ae837e5f",
+    "job": "99ed8fa002ba3d23b3a3f99f0959a9f307762ddf9fa90ae91c35647a5ecfbea8",
+    "vector": [
+      1.0,
+      2.0
+    ]
+  }
+]

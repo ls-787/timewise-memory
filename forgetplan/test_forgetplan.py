@@ -118,3 +118,37 @@ class Provenance(unittest.TestCase):
         with redirect_stdout(io.StringIO()) as f:
             self.assertEqual(main(["example.json", "--verify", "example-receipts.json"]), 0)
             self.assertIn("true", f.getvalue())
+
+
+class DuplicateJSON(unittest.TestCase):
+    def test_reused_input_both_orders_and_same_value(self):
+        import tempfile
+        from contextlib import redirect_stderr
+        from pathlib import Path
+
+        doc = Path("example-receipts.json").read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "results.json"
+            for a, b in [("c", "c2"), ("c2", "c"), ("c2", "c2")]:
+                changed = doc.replace('"desk": "c2"', f'"desk": "{a}", "desk": "{b}"')
+                self.assertNotEqual(changed, doc)
+                f.write_text(changed)
+                with (
+                    self.subTest(a=a, b=b),
+                    redirect_stdout(io.StringIO()),
+                    redirect_stderr(io.StringIO()) as error,
+                ):
+                    with self.assertRaises(SystemExit) as exc:
+                        main(["example.json", "--verify", str(f)])
+                    self.assertEqual(exc.exception.code, 2)
+                    self.assertIn("duplicate JSON", error.getvalue())
+
+    def test_duplicate_normalized_keys_in_graph(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "data.json"
+            f.write_text('{"scope":"a","scop\\u0065":"b"}')
+            with self.assertRaisesRegex(ValueError, "duplicate JSON"):
+                read(str(f))

@@ -52,11 +52,15 @@ async def graphiti_check(direct):
         episode.delete.assert_awaited_once()
         removed = set(drop.await_args.args[1])
         saved = {e.uuid for e in edges if e.save.await_count == 1}
-        assert all("forget" not in e.episodes for e in edges)
+        if not (all("forget" not in e.episodes for e in edges)):
+            raise AssertionError(
+                "Reference check failed for all(('forget' not in e.episodes for e in edges))"
+            )
         return removed, saved
 
 
 def run():
+    disagreements = 0
     rng = random.Random(411)
     roots = ["forget"] + [f"keep{i}" for i in range(7)]
     rows = [node(k, "episode") for k in roots]
@@ -90,27 +94,32 @@ def run():
             available.add(k)
     rng.shuffle(rows)
     result = plan(dict(scope="sample", nodes=rows, forget=["forget"]))
-    assert set(result["quarantine"]) == touched
+    disagreements += int(not set(result["quarantine"]) == touched)
     tasks = {t["id"]: t for t in result["work"]}
-    assert {k for k in tasks if tasks[k]["action"] == "remove"} == touched - available
-    assert removed | saved == {n["id"] for n in direct}
-    assert all(tasks[k]["action"] == "remove" for k in removed)
-    assert all(tasks[k]["action"] == "rebuild" for k in saved)
+    disagreements += int(
+        not {k for k in tasks if tasks[k]["action"] == "remove"} == touched - available
+    )
+    disagreements += int(not removed | saved == {n["id"] for n in direct})
+    disagreements += int(not all((tasks[k]["action"] == "remove" for k in removed)))
+    disagreements += int(not all((tasks[k]["action"] == "rebuild" for k in saved)))
     built = set(graph) - touched
     for t in result["work"]:
         if t["action"] == "rebuild":
-            assert set(t["inputs"]) <= built and t["inputs"] in [
-                sorted(group) for group in recipes[t["id"]]
-            ]
+            disagreements += int(
+                not (
+                    set(t["inputs"]) <= built
+                    and t["inputs"] in [sorted(group) for group in recipes[t["id"]]]
+                )
+            )
             built.add(t["id"])
-    assert built == available
+    disagreements += int(not built == available)
     return dict(
         seed=411,
         graphiti_removed=len(removed),
         graphiti_updated=len(saved),
         total=result["summary"],
         descendants_only_would_overremove=len(touched & available),
-        disagreements=0,
+        disagreements=disagreements,
     )
 
 

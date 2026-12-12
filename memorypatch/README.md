@@ -2,7 +2,7 @@
 
 Merge concurrent memory snapshots while preserving evidence sets and requiring decisions on coupled edits.
 
-三方合并智能体记忆快照，保留证据集合并逐项审查相互依赖的修改。
+[中文入口](../README.zh-CN.md) · [Comparison and trade-offs](BENCHMARK.md) · [Compatibility](../CHANGELOG.md)
 
 ## Try it
 
@@ -12,11 +12,28 @@ Run the example from this directory with Python 3.9 or later. It uses only the s
 python memorypatch.py example.json
 ```
 
-To install just this tool from the repository, run the following in a virtual environment.
+Selected output from the bundled example, using dotted paths and zero-based array indices.
+
+```json
+{
+  "clean": true,
+  "snapshot.facts.mira": {
+    "desk": "C4",
+    "evidence": [
+      "badge",
+      "chat",
+      "log1"
+    ],
+    "language": "fr"
+  }
+}
+```
+
+Install only this tool in a virtual environment. The installed command includes the sample files. [Pinned installation](../INSTALL.md) is available for reproducible runs.
 
 ```sh
 python -m pip install 'git+https://github.com/ls-787/timewise-memory.git#subdirectory=memorypatch'
-memorypatch --help
+memorypatch --demo
 ```
 
 ## Two agents update the same person
@@ -70,6 +87,10 @@ Exit 1 means unresolved conflicts. The report includes a hash of the normalized 
 Compare the live destination revision with the version you read before storing the result. Use transactional conditional writes and retry a merge with fresh data after a race. The token identifies the reviewed inputs. It does not lock a store. Validate business constraints after merging. Snapshots are processed in memory, with sorted object keys and repeated subtree comparisons up to 64 levels.
 
 [Compare the merge against Git and LangGraph](BENCHMARK.md).
+
+### Commit only against the reviewed version
+
+Read the store revision alongside each input. After resolving a conflict, use a conditional write that requires the current revision to equal the reviewed one. If it changed, discard the pending decisions, read the new snapshot and merge again against the retained ancestor. The plan token binds input content. It cannot stop a separate writer racing your commit. Stores without conditional writes need serialization in the surrounding application.
 
 ## Background and tests
 

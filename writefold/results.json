@@ -1,0 +1,18 @@
+{
+  "bulk_count_error": true,
+  "deletes": 72,
+  "embedding_batches": 12,
+  "events": 936,
+  "jobs": 84,
+  "keys_compared": 768,
+  "metadata_or_score_mismatches": 0,
+  "original_documents": 864,
+  "overwritten": 168,
+  "planned_documents": 84,
+  "puts": 696,
+  "ready": 0,
+  "replays": 0,
+  "scored_results_compared": 2088,
+  "shared": 612,
+  "write_waves": 60
+}

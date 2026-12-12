@@ -1,49 +1,70 @@
 {
   "coupled": {
     "cases": 24,
+    "field_conflicts": 0,
+    "field_inverted_intervals": 24,
     "git_conflicts": 24,
+    "git_indented_conflicts": 24,
     "requires_review": true,
     "structured_conflicts": 24,
     "whole_put_loses_update": null
   },
   "delete_edit": {
     "cases": 24,
+    "field_conflicts": 24,
+    "field_inverted_intervals": 0,
     "git_conflicts": 24,
+    "git_indented_conflicts": 24,
     "requires_review": true,
     "structured_conflicts": 24,
     "whole_put_loses_update": null
   },
   "disjoint": {
     "cases": 24,
+    "field_conflicts": 0,
+    "field_inverted_intervals": 0,
     "git_conflicts": 24,
+    "git_indented_conflicts": 0,
     "requires_review": false,
     "structured_conflicts": 0,
     "whole_put_loses_update": 24
   },
   "identical": {
     "cases": 24,
+    "field_conflicts": 0,
+    "field_inverted_intervals": 0,
     "git_conflicts": 0,
+    "git_indented_conflicts": 0,
     "requires_review": false,
     "structured_conflicts": 0,
     "whole_put_loses_update": 0
   },
   "one_sided": {
     "cases": 24,
+    "field_conflicts": 0,
+    "field_inverted_intervals": 0,
     "git_conflicts": 0,
+    "git_indented_conflicts": 0,
     "requires_review": false,
     "structured_conflicts": 0,
     "whole_put_loses_update": 24
   },
   "same_field": {
     "cases": 24,
+    "field_conflicts": 24,
+    "field_inverted_intervals": 0,
     "git_conflicts": 24,
+    "git_indented_conflicts": 24,
     "requires_review": true,
     "structured_conflicts": 24,
     "whole_put_loses_update": null
   },
   "sources": {
     "cases": 24,
+    "field_conflicts": 24,
+    "field_inverted_intervals": 0,
     "git_conflicts": 24,
+    "git_indented_conflicts": 24,
     "requires_review": false,
     "structured_conflicts": 0,
     "whole_put_loses_update": 24

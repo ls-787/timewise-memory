@@ -2,7 +2,7 @@
 
 Trace a forgotten episode through facts, summaries and caches, then check the revisions used for reconstruction.
 
-规划遗忘一次会话后需要移除、隔离或重建的派生记忆，并校验版本回执。
+[中文入口](../README.zh-CN.md) · [Comparison and trade-offs](BENCHMARK.md) · [Compatibility](../CHANGELOG.md)
 
 ## Try it
 
@@ -12,11 +12,24 @@ Run the example from this directory with Python 3.9 or later. It uses only the s
 python forgetplan.py example.json --why profile-vector
 ```
 
-To install just this tool from the repository, run the following in a virtual environment.
+Selected output from the bundled example, using dotted paths and zero-based array indices.
+
+```json
+{
+  "path": [
+    "chat-1",
+    "desk",
+    "profile",
+    "profile-vector"
+  ]
+}
+```
+
+Install only this tool in a virtual environment. The installed command includes the sample files. [Pinned installation](../INSTALL.md) is available for reproducible runs.
 
 ```sh
 python -m pip install 'git+https://github.com/ls-787/timewise-memory.git#subdirectory=forgetplan'
-forgetplan --help
+forgetplan --demo
 ```
 
 ## One request, several stores
@@ -54,7 +67,9 @@ Each inner list requires **all** of its members. Any one complete list suffices 
 1. Run `forgetplan example.json`. Quarantine the entire affected set in your application before considering any surviving result. `--why ID` gives one shortest influence chain.
 2. Treat `remove` items as a set of unsupported or explicitly targeted objects. The planner makes no assumption about physical deletion order or database constraints. The remaining `rebuild` items are ordered by input availability. Every rebuild requires replacing the old material and obsolete references.
 3. Record one result per action and the original plan token. Removals carry `id`, `action` and `old`. Rebuilds also carry a different nonempty `new` version and an `inputs` map from required parent IDs to their exact revisions. The [sample receipts](example-receipts.json) illustrate the format.
-4. Run `forgetplan example.json --verify example-receipts.json`. Exit 1 reports incomplete or inconsistent work. Malformed input, unknown parents, stale review tokens, duplicate or out-of-plan results exit 2. Order of receipts is immaterial.
+4. Run `forgetplan example.json --verify example-receipts.json`. Exit 1 reports incomplete or inconsistent work. Malformed input, unknown parents, stale review tokens, duplicate or out-of-plan results exit 2. Order of receipts is immaterial. The file reader rejects duplicate keys at every nesting level, even when the two values agree. In Python, use `read(path)` before calling `verify`. Once a normal decoder has discarded duplicate keys they cannot be recovered.
+
+In the example, `private-note` has no remaining source, `desk` can be rebuilt from `chat-2`, and `profile-vector` must wait until the new profile revision is confirmed. Removing the desk receipt leaves its downstream results unverified even if they claim to have used a new version. Obtain independent deletion or version-readback evidence from the backing store before closing the request.
 
 The planner follows potential influence through every declared recipe. It then derives remaining support from surviving sources. A cycle cannot support itself without independent inputs. Unfounded cycles already present in the original export fail validation. Graph walks take linear work in nodes and input references after deterministic sorting. The graph and plan live in memory.
 

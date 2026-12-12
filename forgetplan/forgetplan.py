@@ -211,8 +211,14 @@ def verify(data: Mapping[str, Any], bundle: Mapping[str, Any]) -> dict[str, Any]
 
 
 def read(path: str) -> Any:
+    def unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        fields = dict(pairs)
+        if len(fields) != len(pairs):
+            raise ValueError("duplicate JSON key in graph or receipt")
+        return fields
+
     with open(path, encoding="utf-8") as f:
-        return json.load(f)
+        return json.load(f, object_pairs_hook=unique)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -233,5 +239,32 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         p.error(str(exc))
 
 
+def _entry() -> int:
+    """Run the sample from source or from the installed wheel, independent of cwd."""
+    import sys
+    from pathlib import Path
+
+    if sys.argv[1:] != ["--demo"]:
+        if sys.argv[1:] in (["--help"], ["-h"]):
+            print("Run the bundled example with forgetplan --demo.")
+        return main()
+    samples = Path(__file__).resolve().parent
+    if (
+        not (samples / "example.json").is_file()
+        or not (samples / "pyproject.toml").is_file()
+    ):
+        from importlib.metadata import distribution
+
+        dist = distribution("ls787-forgetplan")
+        suffix = "share/ls787/forgetplan/example.json"
+        match = next((f for f in dist.files or [] if f.as_posix().endswith(suffix)), None)
+        if match is None:
+            raise SystemExit(
+                "Demo data unavailable. Install a wheel or use the source directory."
+            )
+        samples = Path(str(dist.locate_file(match))).parent
+    return main([str(samples / "example.json"), "--why", "profile-vector"])
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(_entry())

@@ -44,10 +44,10 @@ def cases(i):
     )
 
 
-def line_control(folder, base, left, right):
+def line_control(folder, base, left, right, indent=None):
     for name, item in [("base", base), ("left", left), ("right", right)]:
         (folder / name).write_text(
-            "" if item is None else json.dumps(item, sort_keys=True) + "\n"
+            "" if item is None else json.dumps(item, sort_keys=True, indent=indent) + "\n"
         )
     proc = subprocess.run(
         ["git", "merge-file", "--diff3", "-p", "left", "base", "right"],
@@ -66,13 +66,33 @@ def stale(store, key, base, left, right):
     store.put(ns, key, copy.deepcopy(base))
     first = store.get(ns, key).value
     second = store.get(ns, key).value
-    assert first == second == base
+    if not (first == second == base):
+        raise AssertionError("Reference check failed for first == second == base")
     if left is None:
         store.delete(ns, key)
     else:
         store.put(ns, key, left)
     store.put(ns, key, right)
     return store.get(ns, key).value
+
+
+def fields(original, left, right):
+    """Dictionary recursion with scalar/list equality. Covers the fixed fixture schema."""
+    if left == right or right == original:
+        return False, left
+    if left == original:
+        return False, right
+    if not all(isinstance(obj, dict) for obj in (original, left, right)):
+        return True, None
+    if original.keys() != left.keys() or original.keys() != right.keys():
+        raise ValueError("control expects a fixed schema")
+    out = {}
+    for k in original:
+        blocked, value = fields(original[k], left[k], right[k])
+        if blocked:
+            return True, None
+        out[k] = value
+    return False, out
 
 
 def state(doc):
@@ -92,6 +112,9 @@ def run():
                         cases=0,
                         requires_review=expected_conflict,
                         git_conflicts=0,
+                        git_indented_conflicts=0,
+                        field_conflicts=0,
+                        field_inverted_intervals=0,
                         structured_conflicts=0,
                         whole_put_loses_update=None if expected_conflict else 0,
                     ),
@@ -100,11 +123,24 @@ def run():
                 app = stale(store, f"{name}/{i}", base, left, right)
                 if not expected_conflict:
                     stats["whole_put_loses_update"] += int(app != expected)
-                g = line_control(Path(folder), base, left, right)
-                if g is None:
-                    stats["git_conflicts"] += 1
-                else:
-                    assert g == expected
+                for indent, metric in (
+                    (None, "git_conflicts"),
+                    (2, "git_indented_conflicts"),
+                ):
+                    g = line_control(Path(folder), base, left, right, indent)
+                    if g is None:
+                        stats[metric] += 1
+                    elif g != expected:
+                        raise RuntimeError(f"unexpected unconflicted merge for {name}")
+                conflict, simple = fields(base, left, right)
+                stats["field_conflicts"] += int(conflict)
+                if not conflict:
+                    interval = simple["interval"]
+                    stats["field_inverted_intervals"] += int(
+                        interval["start"] >= interval["stop"]
+                    )
+                    if name != "coupled" and simple != expected:
+                        raise RuntimeError("incorrect independent field control")
                 cfg = dict(
                     base=state(base),
                     left=state(left),
@@ -113,12 +149,21 @@ def run():
                     atomic=["/interval"],
                 )
                 report = merge(cfg)
-                assert report["clean"] != expected_conflict
+                if not (report["clean"] != expected_conflict):
+                    raise AssertionError(
+                        "Reference check failed for report['clean'] != expected_conflict"
+                    )
                 if report["clean"]:
-                    assert report["snapshot"] == state(expected)
+                    if not (report["snapshot"] == state(expected)):
+                        raise AssertionError(
+                            "Reference check failed for report['snapshot'] == state(expected)"
+                        )
                 else:
                     stats["structured_conflicts"] += 1
-                    assert report["snapshot"] is None
+                    if not (report["snapshot"] is None):
+                        raise AssertionError(
+                            "Reference check failed for report['snapshot'] is None"
+                        )
                     q = merge(
                         cfg,
                         dict(
@@ -126,7 +171,10 @@ def run():
                             choices={x["path"]: "right" for x in report["conflicts"]},
                         ),
                     )
-                    assert q["snapshot"] == state(right)
+                    if not (q["snapshot"] == state(right)):
+                        raise AssertionError(
+                            "Reference check failed for q['snapshot'] == state(right)"
+                        )
     return results
 
 

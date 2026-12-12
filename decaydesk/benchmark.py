@@ -35,6 +35,7 @@ def trace():
 
 
 def sql(data, split):
+    mismatches = 0
     origin = datetime(2026, 1, 1)
 
     def stamp(n):
@@ -76,14 +77,20 @@ def sql(data, split):
             deadlines = dict(conn.execute("SELECT key,expires_at FROM store"))
             for i, r in enumerate(req):
                 expected = next(obs)
-                assert expected["key"] == r["key"]
-                assert (got[i] is not None) == (expected["status"] in ("stale", "fresh"))
-                assert expected["after"] == (
-                    readtime(deadlines[r["key"]]) if r["key"] in deadlines else None
+                mismatches += int(not expected["key"] == r["key"])
+                mismatches += int(
+                    not (got[i] is not None) == (expected["status"] in ("stale", "fresh"))
+                )
+                mismatches += int(
+                    not expected["after"]
+                    == (readtime(deadlines[r["key"]]) if r["key"] in deadlines else None)
                 )
                 checked += 1
-    assert checked == len(ref["reads"]) and deleted == ref["metrics"]["evictions"]
-    return dict(reads_and_deadlines=checked, swept=deleted, mismatches=0)
+    if not (checked == len(ref["reads"]) and deleted == ref["metrics"]["evictions"]):
+        raise AssertionError(
+            "Reference check failed for checked == len(ref['reads']) and deleted == ref['metrics']['evictions']"
+        )
+    return dict(reads_and_deadlines=checked, swept=deleted, mismatches=mismatches)
 
 
 def run():
@@ -98,9 +105,12 @@ def run():
             cache[event["key"]] = True
         else:
             for r in event["items"]:
-                assert bool(cache.get(r["key"])) == (
-                    fixed["reads"][pos]["status"] == "fresh"
-                )
+                if not (
+                    bool(cache.get(r["key"])) == (fixed["reads"][pos]["status"] == "fresh")
+                ):
+                    raise AssertionError(
+                        "Reference check failed for bool(cache.get(r['key'])) == (fixed['reads'][pos]['status'] == 'fresh')"
+                    )
                 pos += 1
     return dict(
         seed=199,

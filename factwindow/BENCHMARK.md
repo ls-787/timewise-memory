@@ -25,7 +25,12 @@ python -m venv .bench
 . .bench/bin/activate
 python -m pip install -r requirements-bench.txt
 python benchmark.py --verify
+python -O benchmark.py --verify
+python integration.py
+python -O integration.py
 ```
+
+The benchmark counts mismatched query positions, point disagreements, segment differences and coverage errors while it runs. Multiple discrepancies at one query contribute once to the union. A second import is performed unconditionally. Verification rejects nonzero discrepancies and unexpected inserts before checking the saved metrics. The fault-injection suite adds an impossible event to both SQL answers at one query, preserving the control-to-control difference count. A second test replaces 180 point answers and checks that the measured count is 180. Both tests exercise verification even under Python optimization.
 
 Tested on Python 3.13. No graph server or model is started. This is synthetic history constructed to include shortened claims and withdrawals. The error counts cannot estimate a production incident rate. The SQL comparison starts after conversion. Edge timestamp semantics are separately exercised in unit tests.
 

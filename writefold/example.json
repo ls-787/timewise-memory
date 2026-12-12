@@ -1,0 +1,48 @@
+{
+  "model": "notes-v1",
+  "dimension": 2,
+  "max_items": 8,
+  "max_bytes": 100,
+  "writes": [
+    {
+      "key": "a",
+      "scope": "one",
+      "event": "e1",
+      "value": {
+        "text": "Paris",
+        "source": "location"
+      }
+    },
+    {
+      "key": "b",
+      "scope": "one",
+      "event": "e2",
+      "value": {
+        "text": "Paris",
+        "source": "shipping"
+      }
+    },
+    {
+      "key": "c",
+      "scope": "one",
+      "event": "e3",
+      "value": {
+        "text": "Lisbon"
+      }
+    },
+    {
+      "key": "c",
+      "scope": "one",
+      "event": "e4",
+      "value": null
+    },
+    {
+      "key": "a",
+      "scope": "two",
+      "event": "e1",
+      "value": {
+        "text": "Paris"
+      }
+    }
+  ]
+}

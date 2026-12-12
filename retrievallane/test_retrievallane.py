@@ -191,3 +191,13 @@ class Retrieval(TestCase):
             with self.assertRaises(SystemExit) as err:
                 main([f, "--filter"])
             self.assertEqual(err.exception.code, 2)
+
+
+class ReportGate(TestCase):
+    def test_distinguish_observation_from_simulation(self):
+        with redirect_stdout(io.StringIO()) as f:
+            self.assertEqual(main([str(HERE / "example.json"), "--strict"]), 1)
+        report = json.loads(f.getvalue())
+        self.assertTrue(report["observed"]["exact"])
+        self.assertEqual(report["simulated"]["missed_after_limit"], ["current"])
+        self.assertEqual(report["exit_reasons"], ["simulated_cutoff_loss"])

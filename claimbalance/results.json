@@ -1,0 +1,12 @@
+{
+  "claims": 80,
+  "cp_sat_mismatches": 0,
+  "cp_sat_scenarios": 612,
+  "decision_changes_after_copies": 0,
+  "differences_from_naive": 34,
+  "graphiti_edges": 1305,
+  "naive_sign_changes_after_copies": 26,
+  "seed": 272,
+  "sensitive_to_one_source": 47,
+  "variable_signed_optima": 47
+}

@@ -37,6 +37,7 @@ def export(record):
 
 
 def run():
+    clean_date_disagreements = 0
     rng = random.Random(8)
     projected = extra = missing = days = dated = cd = 0
     for _ in range(360):
@@ -56,19 +57,26 @@ def run():
         if eligible:
             req["proposed"] = ["old"]
         report = review(req)
-        assert report["ready"]
+        if not (report["ready"]):
+            raise AssertionError("Reference check failed for report['ready']")
         action = report["decisions"][0]["action"]
         result = project(req, report["token"])
         modified = resolve_edge_contradictions(current, [old])
-        assert bool(modified) == (action in ("split", "trim")) == eligible
+        clean_date_disagreements += int(
+            not bool(modified) == (action in ("split", "trim")) == eligible
+        )
         if eligible:
-            assert old.invalid_at == day(new_start)
-            assert (
-                datetime.fromisoformat(result["edges"][0]["invalid_at"]) == old.invalid_at
+            clean_date_disagreements += int(not old.invalid_at == day(new_start))
+            clean_date_disagreements += int(
+                not datetime.fromisoformat(result["edges"][0]["invalid_at"])
+                == old.invalid_at
             )
             dated += 1
             omission = review({**req, "proposed": []})
-            assert omission["missing"] == ["old"]
+            if not (omission["missing"] == ["old"]):
+                raise AssertionError(
+                    "Reference check failed for omission['missing'] == ['old']"
+                )
             missing += 1
         projected += int(action == "split")
         for t in range(27):
@@ -86,7 +94,10 @@ def run():
                     or day(t) < datetime.fromisoformat(r["invalid_at"])
                 )
             ]
-            assert active == ([] if expected is None else [expected])
+            if not (active == ([] if expected is None else [expected])):
+                raise AssertionError(
+                    "Reference check failed for active == ([] if expected is None else [expected])"
+                )
             days += 1
         wrong = edge("not_same", left, None, "other", actor="unrelated")
         noisy = {
@@ -95,12 +106,15 @@ def run():
             "proposed": [*req["proposed"], "not_same"],
         }
         checked = review(noisy)
-        assert checked["unexpected"] == ["not_same"] and not checked["ready"]
+        if not (checked["unexpected"] == ["not_same"] and not checked["ready"]):
+            raise AssertionError(
+                "Reference check failed for checked['unexpected'] == ['not_same'] and (not checked['ready'])"
+            )
         extra += 1
         cd += len(resolve_edge_contradictions(current, [wrong]))
     return dict(
         fixtures=360,
-        clean_date_disagreements=0,
+        clean_date_disagreements=clean_date_disagreements,
         retirements=dated,
         temporary_continuations=projected,
         effective_day_checks=days,

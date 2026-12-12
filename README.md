@@ -1,41 +1,58 @@
-# Memory updates, identity and history
+# Timewise Memory
 
-**记忆更新、身份与历史** · [MIT](LICENSE) · Python 3.9+ · Standard library at runtime
+[中文](README.zh-CN.md) · [Install a pinned version](INSTALL.md) · [Compatibility and changes](CHANGELOG.md) · [MIT](LICENSE)
 
-**What did the agent know when it answered?** Follow a fact through late updates, revisions and derived memories. The tools operate on local exports and make the evidence behind each decision inspectable.
+On May 6, the assistant said Mira sat at B7 on May 5. On May 9, the same question produces conflicting records. Replay both answers and see which revision arrived late.
 
-智能体作答时究竟知道什么？从迟到的事实、后续更正到派生记忆，逐项核对当时可见的信息。工具可独立安装，使用本地数据，无需提供模型密钥。
-
-## Choose a tool · 按场景选择
-
-| Project | Use it to… | 使用场景 |
-| --- | --- | --- |
-| [Factwindow](factwindow/) · [Evidence](factwindow/BENCHMARK.md) | Replay what an agent knew about a past or future fact with an append-only SQLite ledger and interval timelines. | 用双时间 SQLite 账本回放当时已知的事实，保留修订证据、空档和冲突。 |
-| [Retirecheck](retirecheck/) · [Evidence](retirecheck/BENCHMARK.md) | Audit proposed graph memory retirements and preserve the remainder of temporary overrides. | 检查关系失效候选的误选和漏选，在临时覆盖结束后续接旧关系。 |
-| [Memorypatch](memorypatch/) · [Evidence](memorypatch/BENCHMARK.md) | Merge concurrent memory snapshots while preserving evidence sets and requiring decisions on coupled edits. | 三方合并智能体记忆快照，保留证据集合并逐项审查相互依赖的修改。 |
-| [Forgetplan](forgetplan/) · [Evidence](forgetplan/BENCHMARK.md) | Trace a forgotten episode through facts, summaries and caches, then check the revisions used for reconstruction. | 规划遗忘一次会话后需要移除、隔离或重建的派生记忆，并校验版本回执。 |
-| [Retrievallane](retrievallane/) · [Evidence](retrievallane/BENCHMARK.md) | Compile scoped Qdrant filters and audit which memories disappear when a top-k limit runs too early. | 把租户、项目、会话、有效期和允许或拒绝规则编译成 Qdrant 查询，核对召回顺序与漏召回原因。 |
-| [Memorycodec](memorycodec/) · [Evidence](memorycodec/BENCHMARK.md) | Round-trip LangGraph items through Chroma metadata with typed filters, bounded inline content and a verifiable snapshot manifest. | 在 LangGraph 与 Chroma 之间迁移嵌套记忆，保留缺失值语义，按字节外置大记录并定位回读差异。 |
-| [Decaydesk](decaydesk/) · [Evidence](decaydesk/BENCHMARK.md) | Replay memory TTLs, split mixed-refresh batches and measure stale reads separately from delayed storage reclamation. | 重放记忆续期与清扫策略，分开统计非预期续期、过期命中和实际占用时长。 |
-| [Entitybridge](entitybridge/) · [Evidence](entitybridge/BENCHMARK.md) | Match memory identities across two catalogs and show the best alternative if any proposed link is forbidden. | 对两套记忆目录做一一归并，用禁用每条配对后的全局替代方案量化歧义，保留人工确认和排除项。 |
-
-## Run one example · 快速上手
+Run the local example with Python 3.9 or later.
 
 ```sh
 git clone https://github.com/ls-787/timewise-memory.git
-cd timewise-memory/factwindow
-python factwindow.py replay example.json
-python -m unittest -v
+cd timewise-memory
+python walkthrough.py
 ```
 
-Each directory is a complete Python distribution with a command, importable module, sample input, documentation and local tests. Run `python -m pip install .` inside the chosen directory to install only that tool. Direct Git installation commands are in the individual READMEs. There is no PyPI release requirement.
+```console
+Mira's desk on May 5, 16:00 UTC
+Known by   Badge           Reservation     Result
+05-06      B7 (badge-1)    B7 (book-1)     consistent
+05-09      C4 (badge-2)    B7 (book-1)     conflict
+May 6 at 00:00 UTC, badge-2/resume restores B7.
+Conflicting evidence requires review.
+```
 
-每个目录都可独立使用。可直接运行示例，也可以在所需的子目录内执行 `python -m pip install .`。所有示例均使用合成数据，运行时无需 API 密钥。
+Only the knowledge cutoff moves. The May 9 correction says C4 while the reservation still says B7. The conflict requires a decision by someone with independent evidence. [Walkthrough and integration](GUIDE.md)
 
-## Reproduce, report, contribute
+## Follow a correction through the store
 
-From the repository root, run `python verify.py` to execute every project's test suite in a separate process. Each project links to the upstream documentation or discussion that shaped its design. These are independent implementations. A reported issue is a useful test scenario even after its upstream fix.
+[Review the temporary override](retirecheck/) → [append new revisions and query history](factwindow/) → [inspect independent evidence](claimbalance/).
 
-When reporting a failure, include the tool name, Python version, expected result and a minimal synthetic example. Remove credentials, personal data and private conversation content. New behavior should include a regression test and a stated boundary.
+The example runs in memory and reads a synthetic fixture. Use `python walkthrough.py --json` for the full revision chain and the later withdrawal. Keep the true observation time when importing your own records. [See 4,860 SQL comparisons](factwindow/BENCHMARK.md) and [the exact conversion contract](GUIDE.md#bring-your-own-edge-exports).
 
-[MIT license](LICENSE) · Copyright © 2026 ls-787
+## Find the failure
+
+| What went wrong? | Start with | Reproduce |
+| --- | --- | --- |
+| A correction changed an earlier answer | [Factwindow](factwindow/) | [Comparison](factwindow/BENCHMARK.md) |
+| A temporary move displaced the original fact permanently | [Retirecheck](retirecheck/) | [Comparison](retirecheck/BENCHMARK.md) |
+| Two workers edited one memory | [Memorypatch](memorypatch/) | [Comparison](memorypatch/BENCHMARK.md) |
+| A removed chat is still reflected in summaries | [Forgetplan](forgetplan/) | [Comparison](forgetplan/BENCHMARK.md) |
+| A visible result disappeared after filtering | [Retrievallane](retrievallane/) | [Comparison](retrievallane/BENCHMARK.md) |
+| A Chroma upsert retained an old profile field | [Memorycodec](memorycodec/) | [Comparison](memorycodec/BENCHMARK.md) |
+| A read renewed a record that should expire | [Decaydesk](decaydesk/) | [Comparison](decaydesk/BENCHMARK.md) |
+| Two catalogs disagree about IDs | [Entitybridge](entitybridge/) | [Comparison](entitybridge/BENCHMARK.md) |
+| Repeated text breaks a bulk write | [Writefold](writefold/) | [Comparison](writefold/BENCHMARK.md) |
+| Several summaries cite the same source | [Claimbalance](claimbalance/) | [Comparison](claimbalance/BENCHMARK.md) |
+
+## Install only the tool you need
+
+From the checkout root, in a virtual environment. The command includes its own synthetic input and runs from any directory.
+
+```sh
+python -m pip install ./factwindow
+factwindow --demo
+```
+
+Every project is independently installable and uses the Python standard library at runtime. Benchmark packages are optional. Run `python verify.py` for the offline suites. In a disposable environment, `python smoke.py --install` installs every command and checks results and failure paths from empty directories.
+
+For a bug report include the version, expected result and a minimal synthetic input. Remove secrets and private transcripts. Add a regression test when contributing a fix.

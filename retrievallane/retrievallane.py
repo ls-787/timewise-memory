@@ -233,19 +233,56 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         with open(a.file, encoding="utf-8") as f:
             obj = json.load(f)
         result = qdrant_filter(obj) if a.filter else audit(obj)
-        print(json.dumps(result, indent=2, allow_nan=False))
-        return int(
-            bool(
-                result.get("returned_issues")
-                or (
-                    a.strict
-                    and (result.get("exact") is False or result.get("missed_after_limit"))
-                )
+        failures = []
+        if not a.filter:
+            result["observed"] = (
+                {k: result[k] for k in ("exact", "returned_issues", "hits")}
+                if "returned" in obj
+                else None
             )
-        )
+            result["simulated"] = {
+                k: result[k]
+                for k in ("post_filter", "missed_after_limit", "required_depth")
+            }
+            if result["returned_issues"]:
+                failures.append("observed_invalid_ids")
+            if a.strict and result["exact"] is False:
+                failures.append("observed_order_or_coverage")
+            if a.strict and result["missed_after_limit"]:
+                failures.append("simulated_cutoff_loss")
+            result["exit_reasons"] = failures
+        print(json.dumps(result, indent=2, allow_nan=False))
+        return int(bool(failures))
     except (OSError, ValueError) as exc:
         p.error(str(exc))
 
 
+def _entry() -> int:
+    """Run the sample from source or from the installed wheel, independent of cwd."""
+    import sys
+    from pathlib import Path
+
+    if sys.argv[1:] != ["--demo"]:
+        if sys.argv[1:] in (["--help"], ["-h"]):
+            print("Run the bundled example with retrievallane --demo.")
+        return main()
+    samples = Path(__file__).resolve().parent
+    if (
+        not (samples / "example.json").is_file()
+        or not (samples / "pyproject.toml").is_file()
+    ):
+        from importlib.metadata import distribution
+
+        dist = distribution("ls787-retrievallane")
+        suffix = "share/ls787/retrievallane/example.json"
+        match = next((f for f in dist.files or [] if f.as_posix().endswith(suffix)), None)
+        if match is None:
+            raise SystemExit(
+                "Demo data unavailable. Install a wheel or use the source directory."
+            )
+        samples = Path(str(dist.locate_file(match))).parent
+    return main([str(samples / "example.json")])
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(_entry())

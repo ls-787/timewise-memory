@@ -1,22 +1,27 @@
-# Conflicts at the line, document and field level
+# Which collisions need a decision?
 
-Take two copies of the same profile, change each independently and reconcile them. We predeclare a merge oracle for seven edit patterns, replaying each on 24 small profile variants. These 168 synthetic histories are a regression matrix. They are not estimates of real update frequencies.
+Take two copies of the same profile, change each independently and reconcile them. Predeclare a merge policy for seven edit patterns, each repeated on 24 profile variants. These 168 synthetic histories exercise distinct rules. Their frequencies are fixed by design.
 
-| Edit pattern | Cases | Git conflicts | Memorypatch conflicts | Stale whole writes losing a mergeable edit |
-| --- | ---: | ---: | ---: | ---: |
-| One side only | 24 | 0 | 0 | 24 |
-| Identical edit | 24 | 0 | 0 | 0 |
-| Different fields | 24 | 24 | 0 | 24 |
-| Add independent source IDs | 24 | 24 | 0 | 24 |
-| Same field, different values | 24 | 24 | 24 | — |
-| Delete versus update | 24 | 24 | 24 | — |
-| Both change an atomic validity interval | 24 | 24 | 24 | — |
+| Edit pattern | Cases | Git one line | Git indent 2 | Recursive fields | Declared policy | Stale whole writes losing a mergeable edit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| One side only | 24 | 0 | 0 | 0 | 0 | 24 |
+| Identical edit | 24 | 0 | 0 | 0 | 0 | 0 |
+| Different fields | 24 | 24 | 0 | 0 | 0 | 24 |
+| Add independent source IDs | 24 | 24 | 24 | 24 | 0 | 24 |
+| Same field, different values | 24 | 24 | 24 | 24 | 24 | — |
+| Delete versus update | 24 | 24 | 24 | 24 | 24 | — |
+| Two changes to a coupled time interval | 24 | 24 | 24 | 0 | 24 | — |
+| Total | 168 | 120 | 96 | 72 | 72 | 72 / 96 |
 
-**Git control.** Run [git merge-file --diff3](https://git-scm.com/docs/git-merge-file) on one compact sorted JSON line per profile. A deletion becomes an empty file. All unconflicted Git outputs match the oracle. Git correctly treats two edits on the same serialized line as competing. Another layout can change the number of conflicts. Git also supplies history, branches and text conflict tooling outside this project's scope.
+## Why the two columns with 72 conflicts disagree
 
-**Store control.** Both workers read the same key from a real [LangGraph InMemoryStore](https://docs.langchain.com/oss/python/langgraph/memory). Write the left document and then the stale right document, even when the right copy was unchanged. This intentionally naive client loses an update on 72 of the 96 automatically mergeable cases. We omit this metric where the oracle itself requires a decision. InMemoryStore implements key replacement. Concurrency control remains an application choice. These are sequential writes from a simulated stale read.
+**Recursive fields** descend into maps and treat lists as whole values. Two readers appending evidence create a conflict under this rule. Independent changes to start and stop pass cleanly, producing 24 intervals starting at 8 and ending at 6. The field control is an independent implementation for this fixed schema.
 
-**Structured result.** All 96 mergeable cases matched the full target document. In 72 conflicts the tool withheld the snapshot. Selecting the right side for each unresolved path then produced the expected document. In the interval scenario the two individually valid edits would jointly produce an end before the start, which is why the experiment declares this unit atomic. [Recorded data](results.json).
+**Declared policy** combines evidence memberships and keeps interval endpoints together. It releases all 96 policy-mergeable documents exactly as specified, withholds the other 72 and checks the result of resolving each by choosing the right side. It needs an explicit declaration from the caller. With a list whose order is meaningful, a set rule could lose information.
+
+**Text conflicts** are nonzero conflict statuses from [git merge-file --diff3](https://git-scm.com/docs/git-merge-file). The same inputs are sorted by key in both serializations. Just changing line breaks removes 24 conflicts for disjoint edits. A deleted object becomes an empty file. Every unconflicted output is decoded and checked. Git offers history, branches and text conflict tooling. The count depends on serialization and cannot be treated as a rate of wrong decisions.
+
+**Whole writes** simulate two readers of one [LangGraph InMemoryStore](https://docs.langchain.com/oss/python/langgraph/memory) key, first persisting the left snapshot then the stale right one even when unchanged. The last column counts policy-mergeable cases whose final value differs from the target document. The control tests a stale client, outside the store's key replacement contract. [All results](results.json).
 
 ## Reproduce
 
@@ -26,10 +31,9 @@ python -m venv .bench
 . .bench/bin/activate
 python -m pip install -r requirements-bench.txt
 python benchmark.py --verify
+python -O benchmark.py --verify
 ```
 
-Tested with Git 2.50.1, Python 3.13 and the pinned LangGraph packages. Git operates on temporary files without an existing repository or user commits. The store runs in memory. No timing or transaction safety claim follows from this replay.
+Tested with Git 2.50.1, Python 3.13 and pinned LangGraph packages. Git operates on temporary files. The store runs in memory. Throughput and concurrent transactions are outside the experiment.
 
-## 中文摘要
-
-在七类并发写入中，工具按明确规则自动合并 96 个样例，另有 72 个保留冲突等待选择。Git 的单行文件比较多产生 48 个冲突。把两个旧快照整条先后写回 LangGraph 时，有 72 个可合并样例丢失部分更新。两种对照均取决于所选序列化和客户端行为。
+中文摘要。相同样本仅调整换行便少了 24 个文本冲突。逐字段与声明策略各有 72 个冲突，但前者把新增证据送审，同时放行 24 个无效区间。应按字段语义逐类比较。

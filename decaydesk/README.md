@@ -2,7 +2,7 @@
 
 Replay memory TTLs, split mixed-refresh batches and measure stale reads separately from delayed storage reclamation.
 
-重放记忆续期与清扫策略，分开统计非预期续期、过期命中和实际占用时长。
+[中文入口](../README.zh-CN.md) · [Comparison and trade-offs](BENCHMARK.md) · [Compatibility](../CHANGELOG.md)
 
 ## Try it
 
@@ -12,11 +12,21 @@ Run the example from this directory with Python 3.9 or later. It uses only the s
 python decaydesk.py example.json --summary
 ```
 
-To install just this tool from the repository, run the following in a virtual environment.
+Selected output from the bundled example, using dotted paths and zero-based array indices.
+
+```json
+{
+  "metrics.reads": 10,
+  "metrics.hits": 6,
+  "metrics.expired_byte_ticks": 512
+}
+```
+
+Install only this tool in a virtual environment. The installed command includes the sample files. [Pinned installation](../INSTALL.md) is available for reproducible runs.
 
 ```sh
 python -m pip install 'git+https://github.com/ls-787/timewise-memory.git#subdirectory=decaydesk'
-decaydesk --help
+decaydesk --demo
 ```
 
 ## Start with a mixed batch

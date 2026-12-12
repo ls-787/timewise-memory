@@ -61,8 +61,14 @@ def run():
     write(b["rows"])
     observed = observe()
     restored = unpack(dict(b, rows=observed), b["root"])
-    assert sorted(map(encoded, restored)) == sorted(map(encoded, records))
-    assert {Item(**rec) for rec in restored} == {Item(**rec) for rec in records}
+    if not (sorted(map(encoded, restored)) == sorted(map(encoded, records))):
+        raise AssertionError(
+            "Reference check failed for sorted(map(encoded, restored)) == sorted(map(encoded, records))"
+        )
+    if not ({Item(**rec) for rec in restored} == {Item(**rec) for rec in records}):
+        raise AssertionError(
+            "Reference check failed for {Item(**rec) for rec in restored} == {Item(**rec) for rec in records}"
+        )
     comparisons = 0
     for token in (facet(), facet(True), facet(None), facet("true"), facet(1)):
         for lang in ("zh", "en"):
@@ -79,7 +85,8 @@ def run():
                 and (facet(rec["value"]["flag"]) if "flag" in rec["value"] else facet())
                 == token
             }
-            assert ids == expected
+            if not (ids == expected):
+                raise AssertionError("Reference check failed for ids == expected")
             comparisons += 1
     # Simulate an exporter that omits a previously present field on update.
     altered = [
@@ -99,11 +106,19 @@ def run():
     stale = len(reconcile(new, observe())["changed"])
     write(new["rows"])
     fixed = reconcile(new, observe())
-    assert not any(fixed.values())
-    assert len(col.get(where={"f_state": facet()}, include=[])["ids"]) == len(records)
-    assert sorted(map(encoded, unpack(dict(new, rows=observe())))) == sorted(
-        map(encoded, altered)
-    )
+    if not (not any(fixed.values())):
+        raise AssertionError("Reference check failed for not any(fixed.values())")
+    if not (len(col.get(where={"f_state": facet()}, include=[])["ids"]) == len(records)):
+        raise AssertionError(
+            "Reference check failed for len(col.get(where={'f_state': facet()}, include=[])['ids']) == len(records)"
+        )
+    if not (
+        sorted(map(encoded, unpack(dict(new, rows=observe()))))
+        == sorted(map(encoded, altered))
+    ):
+        raise AssertionError(
+            "Reference check failed for sorted(map(encoded, unpack(dict(new, rows=observe())))) == sorted(map(encoded, altered))"
+        )
     client.delete_collection("profiles")
     return dict(
         records=len(records),

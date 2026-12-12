@@ -2,7 +2,7 @@
 
 Round-trip LangGraph items through Chroma metadata with typed filters, bounded inline content and a verifiable snapshot manifest.
 
-在 LangGraph 与 Chroma 之间迁移嵌套记忆，保留缺失值语义，按字节外置大记录并定位回读差异。
+[中文入口](../README.zh-CN.md) · [Comparison and trade-offs](BENCHMARK.md) · [Compatibility](../CHANGELOG.md)
 
 ## Try it
 
@@ -12,11 +12,21 @@ Run the example from this directory with Python 3.9 or later. It uses only the s
 python memorycodec.py pack example.json --fields example-fields.json --limit 400
 ```
 
-To install just this tool from the repository, run the following in a virtual environment.
+Selected output from the bundled example, using dotted paths and zero-based array indices.
+
+```json
+{
+  "manifest.schema.limit": 400,
+  "rows.0.metadata.mc_body": "@",
+  "rows.1.metadata.f_status": "m"
+}
+```
+
+Install only this tool in a virtual environment. The installed command includes the sample files. [Pinned installation](../INSTALL.md) is available for reproducible runs.
 
 ```sh
 python -m pip install 'git+https://github.com/ls-787/timewise-memory.git#subdirectory=memorycodec'
-memorycodec --help
+memorycodec --demo
 ```
 
 ## Carry a profile without losing its shape
@@ -48,6 +58,10 @@ python memorycodec.py repack bundle.json --fields example-fields.json --limit 20
 2. Send each `id` and its complete `metadata` with your own embedding. Use a dedicated collection and a single schema per snapshot. Keep the same fields on each upsert. Changing fields or budget calls for a fresh collection. A repack always verifies the source and applies the new schema, with no fields selected unless specified.
 3. Read back every ID and its metadata at a consistent point in time. Build a list of `{"id": "...", "metadata": {...}}` rows. Run `memorycodec reconcile bundle.json --rows observed.json --root DIGEST` to identify missing, changed and extra IDs. Exit 1 means differences. Duplicate IDs, malformed input and integrity failures exit 2.
 4. To verify contents, substitute the observed rows into the saved bundle and call `unpack(bundle, saved_root)`. Reconciliation alone checks metadata. Unpacking also verifies every spilled record and regenerates the projections. See the [executable Chroma integration](benchmark.py) and [reference results](BENCHMARK.md).
+
+### When the backend returns no metadata
+
+A row such as `{"id":"known-id","metadata":null}` means a key was returned without its metadata. For a known ID this is a comparable change, reported in `changed` with exit 1. An unknown ID appears in `extra`. A row with no `metadata` field, a list or another scalar in its place is malformed and exits 2. An empty object is valid metadata that still differs from the expected projection. Full unpacking rejects every metadata difference.
 
 ## Encoding contract
 

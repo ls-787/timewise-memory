@@ -11,6 +11,7 @@ from retrievallane import audit, payload, qdrant_filter
 
 
 def run():
+    full_ranking_disagreements = 0
     rng = random.Random(719)
     client = QdrantClient(":memory:")
     client.create_collection(
@@ -71,7 +72,7 @@ def run():
         ).points
         actual = [str(p.id) for p in answer]
         truth = audit(dict(request=c, ranked=ranked, k=len(records)))["top"]
-        assert actual == truth
+        full_ranking_disagreements += int(not actual == truth)
         visible += len(actual)
         desired += len(truth[:5])
         if len(truth) >= 5:
@@ -80,7 +81,10 @@ def run():
             check = audit(
                 dict(request=c, ranked=ranked, k=5, depth=int(d), returned=actual[:5])
             )
-            assert check["exact"] and not check["returned_issues"]
+            if not (check["exact"] and not check["returned_issues"]):
+                raise AssertionError(
+                    "Reference check failed for check['exact'] and (not check['returned_issues'])"
+                )
             counts[d] += len(check["post_filter"])
             if d == "5" and check["required_depth"] is not None:
                 ranks.append(check["required_depth"])
@@ -125,23 +129,26 @@ def run():
             ).points
         ]
 
-    assert matching(flt) == [0]
+    covered = matching(flt)
+    if 0 not in covered:
+        raise AssertionError("Reference check failed for matching(flt) == [0]")
     flt["must"] = [x for x in flt["must"] if x["key"] != "deny"]
     control = matching(flt)
-    assert len(control) == 2
+    if not (len(control) == 2):
+        raise AssertionError("Reference check failed for len(control) == 2")
     client.close()
     return dict(
         seed=719,
         contexts=72,
         objects=len(records),
         visible_memberships=visible,
-        full_ranking_disagreements=0,
+        full_ranking_disagreements=full_ranking_disagreements,
         filled_queries=complete,
         filter_before_limit_hits=desired,
         limit_before_filter_hits=counts,
         minimum_sufficient_global_depth=max(ranks),
         dropped_fields=len(variants) - 1,
-        missing_field_matches=0,
+        missing_field_matches=len(set(covered) - {0}),
         without_deny_marker_matches=len(control) - 1,
     )
 

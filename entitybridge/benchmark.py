@@ -44,6 +44,8 @@ def read(path, file):
 
 
 def run(path):
+    disabled_edge_disagreements = 0
+
     def names(file):
         return {
             row["id"]: " ".join(re.findall(r"[a-z0-9]+", row["title"].lower()))
@@ -53,7 +55,10 @@ def run(path):
     left = names("DBLP2.csv")
     right = names("ACM.csv")
     labels = {(r["idDBLP"], r["idACM"]) for r in read(path, "DBLP-ACM_perfectMapping.csv")}
-    assert len(labels) == len({a for a, b in labels}) == len({b for a, b in labels})
+    if not (len(labels) == len({a for a, b in labels}) == len({b for a, b in labels})):
+        raise AssertionError(
+            "Reference check failed for len(labels) == len({a for a, b in labels}) == len({b for a, b in labels})"
+        )
     floor = 78
     triples = []
     for a, s in left.items():
@@ -87,9 +92,12 @@ def run(path):
             if (a, b) in witness:
                 alt = group.copy()
                 alt.remove_edge(u, v)
-                assert witness[a, b] == best - score(alt)
+                disabled_edge_disagreements += int(not witness[a, b] == best - score(alt))
                 checks += 1
-    assert gain == plan["gain"] and checks == len(plan["proposed"])
+    if not (gain == plan["gain"] and checks == len(plan["proposed"])):
+        raise AssertionError(
+            "Reference check failed for gain == plan['gain'] and checks == len(plan['proposed'])"
+        )
 
     def metrics(selection):
         predicted = set(map(tuple, selection))
@@ -124,7 +132,7 @@ def run(path):
         blocks=plan["blocks"],
         networkx_gain=gain,
         networkx_loss_checks=checks,
-        disabled_edge_disagreements=0,
+        disabled_edge_disagreements=disabled_edge_disagreements,
     )
 
 

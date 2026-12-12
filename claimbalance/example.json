@@ -1,0 +1,47 @@
+{
+  "claim": "mira/desk/B7",
+  "threshold": 1,
+  "evidence": [
+    {
+      "id": "note",
+      "sources": [
+        "log"
+      ],
+      "stance": "for",
+      "weight": 2
+    },
+    {
+      "id": "copy",
+      "sources": [
+        "log"
+      ],
+      "stance": "for",
+      "weight": 2
+    },
+    {
+      "id": "interpretation",
+      "sources": [
+        "log",
+        "snapshot"
+      ],
+      "stance": "against",
+      "weight": 3
+    },
+    {
+      "id": "record",
+      "sources": [
+        "snapshot"
+      ],
+      "stance": "for",
+      "weight": 1
+    },
+    {
+      "id": "desk-card",
+      "sources": [
+        "card"
+      ],
+      "stance": "against",
+      "weight": 1
+    }
+  ]
+}

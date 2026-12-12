@@ -121,7 +121,8 @@ def run():
     ranges = {}
     with Ledger() as ledger:
         changes = ledger.append(items)
-        assert ledger.append(reversed(items))["duplicates"] == len(items)
+        replay = ledger.append(reversed(items))
+        point_mismatch = segment_mismatch = missing_segment = any_mismatch = 0
         for i, (tenant, actor, t, c) in enumerate(queries):
             key = Key(tenant, actor, "desk")
             result = ledger.at(key, effective=t, known=c)
@@ -137,9 +138,13 @@ def run():
                 <= datetime.fromisoformat(t)
                 < datetime.fromisoformat(s["stop"])
             ]
-            assert len(spans) == 1
-            assert {r["event"] for r in result["claims"]} == gold[i]
-            assert result["claims"] == spans[0]["claims"]
+            wrong_point = {r["event"] for r in result["claims"]} != gold[i]
+            uncovered = len(spans) != 1
+            wrong_segment = uncovered or result["claims"] != spans[0]["claims"]
+            point_mismatch += int(wrong_point)
+            missing_segment += int(uncovered)
+            segment_mismatch += int(wrong_segment)
+            any_mismatch += int(wrong_point or wrong_segment)
     return dict(
         seed=66,
         original_edges=216,
@@ -147,7 +152,12 @@ def run():
         point_queries=len(queries),
         timelines=len(ranges),
         statuses=dict(statuses),
-        point_or_range_mismatch=0,
+        duplicate_imports=replay["duplicates"],
+        unexpected_inserts=replay["added"],
+        point_mismatch=point_mismatch,
+        segment_mismatch=segment_mismatch,
+        invalid_coverage=missing_segment,
+        point_or_range_mismatch=any_mismatch,
         effective_first_mismatch=sum(gold[i] != wrong[i] for i in range(len(queries))),
     )
 
@@ -157,6 +167,14 @@ def main():
     p.add_argument("--verify", action="store_true")
     args = p.parse_args()
     result = run()
+    if args.verify and (
+        result["point_or_range_mismatch"]
+        or result["unexpected_inserts"]
+        or result["duplicate_imports"] != result["events"]
+    ):
+        raise SystemExit(
+            "point, timeline or reimport mismatch: " + json.dumps(result, sort_keys=True)
+        )
     if (
         args.verify
         and json.loads(Path(__file__).with_name("results.json").read_text()) != result

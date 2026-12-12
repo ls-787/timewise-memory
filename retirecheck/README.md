@@ -2,7 +2,7 @@
 
 Audit proposed graph memory retirements and preserve the remainder of temporary overrides.
 
-检查关系失效候选的误选和漏选，在临时覆盖结束后续接旧关系。
+[中文入口](../README.zh-CN.md) · [Comparison and trade-offs](BENCHMARK.md) · [Compatibility](../CHANGELOG.md)
 
 ## Try it
 
@@ -12,11 +12,21 @@ Run the example from this directory with Python 3.9 or later. It uses only the s
 python retirecheck.py example.json
 ```
 
-To install just this tool from the repository, run the following in a virtual environment.
+Selected output from the bundled example, using dotted paths and zero-based array indices.
+
+```json
+{
+  "ready": true,
+  "decisions.0.action": "split",
+  "decisions.0.continuation.valid_at": "2026-05-08T00:00:00.000000Z"
+}
+```
+
+Install only this tool in a virtual environment. The installed command includes the sample files. [Pinned installation](../INSTALL.md) is available for reproducible runs.
 
 ```sh
 python -m pip install 'git+https://github.com/ls-787/timewise-memory.git#subdirectory=retirecheck'
-retirecheck --help
+retirecheck --demo
 ```
 
 ## Keep the rest of the original interval

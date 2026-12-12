@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ls787-entitybridge"
-version = "0.1.0"
+version = "0.2.0"
 description = "Match memory identities across two catalogs and show the best alternative if any proposed link is forbidden."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -17,7 +17,10 @@ Source = "https://github.com/ls-787/timewise-memory/tree/main/entitybridge"
 Issues = "https://github.com/ls-787/timewise-memory/issues"
 
 [project.scripts]
-entitybridge = "entitybridge:main"
+entitybridge = "entitybridge:_entry"
 
 [tool.setuptools]
 py-modules = ["entitybridge"]
+
+[tool.setuptools.data-files]
+"share/ls787/entitybridge" = ["example*"]
