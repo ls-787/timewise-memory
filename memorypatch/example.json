@@ -1,0 +1,6 @@
+{
+  "base":  {"scope":"studio","facts":{"mira":{"desk":"B7","language":"en","evidence":["log1","old"]}}},
+  "left":  {"scope":"studio","facts":{"mira":{"desk":"C4","language":"en","evidence":["log1","badge"]}}},
+  "right": {"scope":"studio","facts":{"mira":{"desk":"B7","language":"fr","evidence":["log1","old","chat"]}}},
+  "sets":["/evidence"]
+}

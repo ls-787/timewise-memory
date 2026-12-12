@@ -1,0 +1,14 @@
+{
+  "descendants_only_would_overremove": 308,
+  "disagreements": 0,
+  "graphiti_removed": 32,
+  "graphiti_updated": 64,
+  "seed": 411,
+  "total": {
+    "nodes": 444,
+    "quarantine": 416,
+    "rebuild": 308,
+    "remove": 108,
+    "unaffected": 28
+  }
+}

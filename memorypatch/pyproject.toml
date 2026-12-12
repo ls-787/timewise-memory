@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ls787-memorypatch"
+version = "0.1.0"
+description = "Merge concurrent memory snapshots while preserving evidence sets and requiring decisions on coupled edits."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+authors = [{name = "ls-787"}]
+dependencies = []
+
+[project.urls]
+Source = "https://github.com/ls-787/timewise-memory/tree/main/memorypatch"
+Issues = "https://github.com/ls-787/timewise-memory/issues"
+
+[project.scripts]
+memorypatch = "memorypatch:main"
+
+[tool.setuptools]
+py-modules = ["memorypatch"]

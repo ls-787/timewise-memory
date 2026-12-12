@@ -1,0 +1,47 @@
+{
+  "token": "cbdfe9796068395931032ade11f4167d91fefe7945aadfff48d727f327fe64cb",
+  "results": [
+    {
+      "id": "cached-answer",
+      "action": "remove",
+      "old": "g"
+    },
+    {
+      "id": "chat-1",
+      "action": "remove",
+      "old": "a"
+    },
+    {
+      "id": "private-note",
+      "action": "remove",
+      "old": "d"
+    },
+    {
+      "id": "desk",
+      "action": "rebuild",
+      "old": "c",
+      "new": "c2",
+      "inputs": {
+        "chat-2": "b"
+      }
+    },
+    {
+      "id": "profile",
+      "action": "rebuild",
+      "old": "e",
+      "new": "e2",
+      "inputs": {
+        "desk": "c2"
+      }
+    },
+    {
+      "id": "profile-vector",
+      "action": "rebuild",
+      "old": "f",
+      "new": "f2",
+      "inputs": {
+        "profile": "e2"
+      }
+    }
+  ]
+}

@@ -12,6 +12,8 @@
 | --- | --- | --- |
 | [Factwindow](factwindow/) · [Evidence](factwindow/BENCHMARK.md) | Replay what an agent knew about a past or future fact with an append-only SQLite ledger and interval timelines. | 用双时间 SQLite 账本回放当时已知的事实，保留修订证据、空档和冲突。 |
 | [Retirecheck](retirecheck/) · [Evidence](retirecheck/BENCHMARK.md) | Audit proposed graph memory retirements and preserve the remainder of temporary overrides. | 检查关系失效候选的误选和漏选，在临时覆盖结束后续接旧关系。 |
+| [Memorypatch](memorypatch/) · [Evidence](memorypatch/BENCHMARK.md) | Merge concurrent memory snapshots while preserving evidence sets and requiring decisions on coupled edits. | 三方合并智能体记忆快照，保留证据集合并逐项审查相互依赖的修改。 |
+| [Forgetplan](forgetplan/) · [Evidence](forgetplan/BENCHMARK.md) | Trace a forgotten episode through facts, summaries and caches, then check the revisions used for reconstruction. | 规划遗忘一次会话后需要移除、隔离或重建的派生记忆，并校验版本回执。 |
 
 ## Run one example · 快速上手
 

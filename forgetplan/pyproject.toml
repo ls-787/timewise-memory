@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ls787-forgetplan"
+version = "0.1.0"
+description = "Trace a forgotten episode through facts, summaries and caches, then check the revisions used for reconstruction."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+authors = [{name = "ls-787"}]
+dependencies = []
+
+[project.urls]
+Source = "https://github.com/ls-787/timewise-memory/tree/main/forgetplan"
+Issues = "https://github.com/ls-787/timewise-memory/issues"
+
+[project.scripts]
+forgetplan = "forgetplan:main"
+
+[tool.setuptools]
+py-modules = ["forgetplan"]

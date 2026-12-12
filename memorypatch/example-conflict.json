@@ -1,0 +1,6 @@
+{
+  "base":{"scope":"studio","facts":{"room":{"period":{"start":3,"stop":10}}}},
+  "left":{"scope":"studio","facts":{"room":{"period":{"start":8,"stop":10}}}},
+  "right":{"scope":"studio","facts":{"room":{"period":{"start":3,"stop":6}}}},
+  "atomic":["/period"]
+}

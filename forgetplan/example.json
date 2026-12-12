@@ -1,0 +1,13 @@
+{
+  "scope":"studio",
+  "forget":["chat-1"],
+  "nodes":[
+    {"id":"chat-1","store":"transcripts","rev":"a"},
+    {"id":"chat-2","store":"transcripts","rev":"b"},
+    {"id":"desk","store":"facts","rev":"c","recipes":[["chat-1"],["chat-2"]]},
+    {"id":"private-note","store":"facts","rev":"d","recipes":[["chat-1"]]},
+    {"id":"profile","store":"summaries","rev":"e","recipes":[["desk","private-note"],["desk"]]},
+    {"id":"profile-vector","store":"vectors","rev":"f","recipes":[["profile"]]},
+    {"id":"cached-answer","store":"cache","rev":"g","recipes":[["private-note","profile"]]}
+  ]
+}
