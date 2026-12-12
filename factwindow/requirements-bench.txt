@@ -1,0 +1,2 @@
+graphiti-core==0.32.1
+duckdb==2.0.1

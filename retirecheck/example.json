@@ -1,0 +1,9 @@
+{
+  "policy":{"desk":"one","uses":"many"},
+  "existing":[
+    {"uuid":"old","group_id":"studio","source_node_uuid":"mira","target_node_uuid":"B7","name":"desk","valid_at":"2026-05-01T00:00:00Z","episodes":["booking-1"]},
+    {"uuid":"other","group_id":"studio","source_node_uuid":"sam","target_node_uuid":"B7","name":"desk","valid_at":"2026-05-01T00:00:00Z"}
+  ],
+  "incoming":{"uuid":"temporary","group_id":"studio","source_node_uuid":"mira","target_node_uuid":"C4","name":"desk","valid_at":"2026-05-05T00:00:00Z","invalid_at":"2026-05-08T00:00:00Z"},
+  "proposed":["old"]
+}

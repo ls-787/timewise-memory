@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ls787-retirecheck"
+version = "0.1.0"
+description = "Audit proposed graph memory retirements and preserve the remainder of temporary overrides."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+authors = [{name = "ls-787"}]
+dependencies = []
+
+[project.urls]
+Source = "https://github.com/ls-787/timewise-memory/tree/main/retirecheck"
+Issues = "https://github.com/ls-787/timewise-memory/issues"
+
+[project.scripts]
+retirecheck = "retirecheck:main"
+
+[tool.setuptools]
+py-modules = ["retirecheck"]

@@ -1,0 +1,12 @@
+{
+  "events":[
+    {"scope":"demo","subject":"mira","relation":"desk","claim":"badge","event":"badge-2","op":"assert","value":"C4","known":"2026-05-09T09:00:00Z","since":"2026-05-02T00:00:00Z","until":"2026-05-06T00:00:00Z","source":"corrected-log"},
+    {"scope":"demo","subject":"mira","relation":"desk","claim":"badge","event":"badge-1","op":"assert","value":"B7","known":"2026-05-01T12:00:00Z","since":"2026-05-01T00:00:00Z","source":"initial-log"},
+    {"scope":"demo","subject":"mira","relation":"desk","claim":"booking","event":"book-1","op":"assert","value":"B7","known":"2026-05-02T08:00:00Z","since":"2026-05-05T00:00:00Z","until":"2026-05-08T00:00:00Z","source":"reservation"}
+  ],
+  "queries":[
+    {"scope":"demo","subject":"mira","relation":"desk","effective":"2026-05-05T16:00:00Z","known":"2026-05-06T12:00:00Z"},
+    {"scope":"demo","subject":"mira","relation":"desk","effective":"2026-05-05T16:00:00Z","known":"2026-05-09T12:00:00Z"},
+    {"scope":"demo","subject":"mira","relation":"desk","start":"2026-05-01T00:00:00Z","stop":"2026-05-10T00:00:00Z","known":"2026-05-09T12:00:00Z"}
+  ]
+}

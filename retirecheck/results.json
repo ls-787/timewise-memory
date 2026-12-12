@@ -1,0 +1,10 @@
+{
+  "clean_date_disagreements": 0,
+  "effective_day_checks": 9720,
+  "fixtures": 360,
+  "foreign_candidates_blocked": 360,
+  "foreign_edges_retired_if_supplied_to_date_helper": 360,
+  "missing_retirements_blocked": 315,
+  "retirements": 315,
+  "temporary_continuations": 109
+}
