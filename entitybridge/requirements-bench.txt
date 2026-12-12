@@ -1,0 +1,2 @@
+networkx==3.7
+RapidFuzz==3.14.7

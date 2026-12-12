@@ -1,0 +1,102 @@
+{
+  "until": 16,
+  "sweep": 6,
+  "events": [
+    {
+      "at": 0,
+      "op": "put",
+      "scope": "notes",
+      "key": "short",
+      "ttl": 5,
+      "bytes": 512
+    },
+    {
+      "at": 0,
+      "op": "put",
+      "scope": "notes",
+      "key": "hot",
+      "ttl": 8,
+      "bytes": 64
+    },
+    {
+      "at": 3,
+      "op": "get",
+      "items": [
+        {
+          "scope": "notes",
+          "key": "short",
+          "refresh": false
+        },
+        {
+          "scope": "notes",
+          "key": "hot",
+          "refresh": true
+        }
+      ]
+    },
+    {
+      "at": 5,
+      "op": "get",
+      "items": [
+        {
+          "scope": "notes",
+          "key": "short",
+          "refresh": false
+        },
+        {
+          "scope": "notes",
+          "key": "hot",
+          "refresh": true
+        }
+      ]
+    },
+    {
+      "at": 7,
+      "op": "get",
+      "items": [
+        {
+          "scope": "notes",
+          "key": "short",
+          "refresh": false
+        },
+        {
+          "scope": "notes",
+          "key": "hot",
+          "refresh": true
+        }
+      ]
+    },
+    {
+      "at": 11,
+      "op": "get",
+      "items": [
+        {
+          "scope": "notes",
+          "key": "short",
+          "refresh": false
+        },
+        {
+          "scope": "notes",
+          "key": "hot",
+          "refresh": true
+        }
+      ]
+    },
+    {
+      "at": 14,
+      "op": "get",
+      "items": [
+        {
+          "scope": "notes",
+          "key": "short",
+          "refresh": false
+        },
+        {
+          "scope": "notes",
+          "key": "hot",
+          "refresh": true
+        }
+      ]
+    }
+  ]
+}

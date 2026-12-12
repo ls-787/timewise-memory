@@ -1,0 +1,65 @@
+{
+  "left": [
+    "job-1",
+    "job-2",
+    "phone",
+    "essay"
+  ],
+  "right": [
+    "task-a",
+    "task-b",
+    "device",
+    "paper"
+  ],
+  "scores": [
+    [
+      "job-1",
+      "task-a",
+      94
+    ],
+    [
+      "job-1",
+      "task-b",
+      93
+    ],
+    [
+      "job-2",
+      "task-a",
+      93
+    ],
+    [
+      "job-2",
+      "task-b",
+      94
+    ],
+    [
+      "phone",
+      "device",
+      98
+    ],
+    [
+      "phone",
+      "paper",
+      100
+    ],
+    [
+      "essay",
+      "paper",
+      60
+    ]
+  ],
+  "floor": 75,
+  "review": 3,
+  "must": [
+    [
+      "essay",
+      "paper"
+    ]
+  ],
+  "cannot": [
+    [
+      "phone",
+      "paper"
+    ]
+  ]
+}

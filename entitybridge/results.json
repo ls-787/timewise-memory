@@ -1,0 +1,42 @@
+{
+  "accepted": {
+    "correct": 2090,
+    "false_links": 1,
+    "missed": 134
+  },
+  "acm": 2294,
+  "blocks": 2105,
+  "candidate_edges": 2578,
+  "component_closure": {
+    "correct": 2185,
+    "false_links": 396,
+    "missed": 39
+  },
+  "correct_under_review": 61,
+  "dblp": 2616,
+  "disabled_edge_disagreements": 0,
+  "gold": 2224,
+  "networkx_gain": 47053,
+  "networkx_loss_checks": 2187,
+  "proposed": {
+    "correct": 2151,
+    "false_links": 36,
+    "missed": 73
+  },
+  "review_size": 96,
+  "threshold_pairs": {
+    "correct": 2185,
+    "false_links": 393,
+    "missed": 39
+  },
+  "year_diagnostic": {
+    "accepted": {
+      "correct": 2140,
+      "false_links": 0,
+      "missed": 84
+    },
+    "excluded": 312,
+    "gold_with_different_year": 0,
+    "review_size": 46
+  }
+}

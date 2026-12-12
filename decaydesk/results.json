@@ -1,0 +1,91 @@
+{
+  "fixed_ttl_checks": 1560,
+  "policies": {
+    "batched": {
+      "evictions": 31,
+      "expired_at_end": 1,
+      "expired_byte_ticks": 39787,
+      "extensions": 1064,
+      "extra_batches": 120,
+      "hits": 1202,
+      "misses": 358,
+      "reads": 1560,
+      "resident_at_end": 23,
+      "resident_byte_ticks": 863718,
+      "revivals": 53,
+      "stale_hits": 61,
+      "unintended_extensions": 621
+    },
+    "capped": {
+      "evictions": 54,
+      "expired_at_end": 0,
+      "expired_byte_ticks": 53346,
+      "extensions": 89,
+      "extra_batches": 120,
+      "hits": 252,
+      "misses": 1308,
+      "reads": 1560,
+      "resident_at_end": 0,
+      "resident_byte_ticks": 252648,
+      "revivals": 0,
+      "stale_hits": 0,
+      "unintended_extensions": 0
+    },
+    "fixed": {
+      "evictions": 54,
+      "expired_at_end": 0,
+      "expired_byte_ticks": 48465,
+      "extensions": 0,
+      "extra_batches": 120,
+      "hits": 156,
+      "misses": 1404,
+      "reads": 1560,
+      "resident_at_end": 0,
+      "resident_byte_ticks": 174474,
+      "revivals": 0,
+      "stale_hits": 0,
+      "unintended_extensions": 0
+    },
+    "split": {
+      "evictions": 51,
+      "expired_at_end": 0,
+      "expired_byte_ticks": 61621,
+      "extensions": 303,
+      "extra_batches": 120,
+      "hits": 611,
+      "misses": 949,
+      "reads": 1560,
+      "resident_at_end": 3,
+      "resident_byte_ticks": 452835,
+      "revivals": 39,
+      "stale_hits": 87,
+      "unintended_extensions": 0
+    },
+    "strict": {
+      "evictions": 53,
+      "expired_at_end": 0,
+      "expired_byte_ticks": 49198,
+      "extensions": 214,
+      "extra_batches": 120,
+      "hits": 381,
+      "misses": 1179,
+      "reads": 1560,
+      "resident_at_end": 1,
+      "resident_byte_ticks": 292962,
+      "revivals": 0,
+      "stale_hits": 0,
+      "unintended_extensions": 0
+    }
+  },
+  "seed": 199,
+  "sqlite_batched": {
+    "mismatches": 0,
+    "reads_and_deadlines": 1560,
+    "swept": 31
+  },
+  "sqlite_split": {
+    "mismatches": 0,
+    "reads_and_deadlines": 1560,
+    "swept": 51
+  }
+}
